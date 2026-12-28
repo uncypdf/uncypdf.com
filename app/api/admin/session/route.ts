@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ADMIN_COOKIE, SESSION_SECONDS, authenticate, makeSession, adminConfigured } from "@/lib/shop-admin";
+import { ADMIN_COOKIE, SESSION_SECONDS, authenticate, makeSession, adminConfigured, allowAdminLoginAttempt } from "@/lib/shop-admin";
 import { isShopPreview } from "@/lib/shop-config";
 
 export async function POST(req: NextRequest) {
@@ -20,6 +20,12 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.redirect(new URL("/admin", caller.origin), 303);
     res.cookies.set(ADMIN_COOKIE, "", { ...opts, maxAge: 0 });
     return res;
+  }
+  try {
+    if (!await allowAdminLoginAttempt()) return new NextResponse("로그인 시도 횟수를 초과했습니다. 5분 후 다시 시도해 주세요.", { status: 429, headers: { "Retry-After": "300" } });
+  } catch {
+    console.error("shop_preview_admin_rate_limit_unavailable");
+    return new NextResponse("관리자 로그인 확인을 잠시 할 수 없습니다. DB 연결을 확인해 주세요.", { status: 503 });
   }
   if (!authenticate(fields.get("password"))) return NextResponse.redirect(new URL("/admin?error=1", caller.origin), 303);
   const res = NextResponse.redirect(new URL("/admin", caller.origin), 303);
