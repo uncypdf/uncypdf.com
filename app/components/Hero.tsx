@@ -96,7 +96,7 @@ export default function Hero() {
           mouseY.set(y);
         }}
       >
-        <nav className="absolute left-1/2 top-8 z-20 flex -translate-x-1/2 gap-2 text-[18px] font-black text-black md:top-3 md:text-lg">
+        <nav className="absolute left-1/2 top-8 z-20 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap justify-center gap-2 text-[15px] sm:text-[18px] font-black text-black md:top-3 md:text-lg">
           <Link
             className="bg-[#ff5a00] px-3 py-2 transition-all duration-300 md:translate-y-0 md:scale-100 md:rotate-0 md:shadow-none md:hover:-translate-y-[6px] md:hover:scale-110 md:hover:rotate-[-2deg] md:hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] active:scale-95 md:px-4 md:py-3"
             href="/"
@@ -109,6 +109,13 @@ export default function Hero() {
             href="/collection"
           >
             Collection
+          </Link>
+
+          <Link
+            className="rounded-md bg-[#ffdd57] px-3 py-2 transition-all duration-300 md:hover:-translate-y-[6px] md:hover:scale-110 md:hover:rotate-[-2deg] md:hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] active:scale-95 md:px-4 md:py-3"
+            href="/shop"
+          >
+            Shop
           </Link>
 
           <Link
@@ -168,6 +175,7 @@ export default function Hero() {
           <div className="flex flex-col text-[17px] leading-6 underline md:text-xl md:leading-7">
             <Link href="/">Home</Link>
             <Link href="/collection">Collection</Link>
+            <Link href="/shop">Shop</Link>
             <Link href="/about">About</Link>
           </div>
         </div>

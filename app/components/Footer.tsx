@@ -15,6 +15,7 @@ export default function Footer() {
         <div className="flex flex-col text-[17px] leading-6 underline md:text-xl md:leading-7">
           <Link href="/">Home</Link>
           <Link href="/archive">Archive</Link>
+          <Link href="/shop">Shop</Link>
           <Link href="/about">About</Link>
         </div>
       </div>
