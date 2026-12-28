@@ -18,7 +18,7 @@ export const productDetails: Record<string, ProductDetails> = {
     ],
     material: "20T cherry wood / 9T okoume plywood (back and black dividers)",
     dimensions: "W 600 × H 660 × D 130 mm",
-    images: ["/collection/cupartment/01.webp", "/collection/cupartment/02.webp"],
+    images: ["/collection/cupartment/01.webp", "/collection/cupartment/02.webp", "/collection/cupartment/03.webp", "/collection/cupartment/04.webp", "/collection/cupartment/05.webp"],
   },
   pyramid: {
     overview: [

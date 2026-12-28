@@ -1,12 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import { useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 
 type Props = { title: string; images: string[]; reelId?: string | null };
 
 export default function ShopMediaCarousel({ title, images, reelId }: Props) {
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const reducedMotion = useReducedMotion();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const touchStart = useRef<{x:number;y:number} | null>(null);
   const lastSwipe = useRef(0);
@@ -15,8 +18,9 @@ export default function ShopMediaCarousel({ title, images, reelId }: Props) {
   if (!count) return null;
   const video = Boolean(reelId && index === imageCount);
   const activeImage = images[index];
-  const move = (direction: number) => setIndex(i => (i + direction + count) % count);
-  const moveImage = (direction: number) => setIndex(i => (i + direction + imageCount) % imageCount);
+  const move = (step: number) => { setDirection(step); setIndex(i => (i + step + count) % count); };
+  const moveImage = (step: number) => { setDirection(step); setIndex(i => (i + step + imageCount) % imageCount); };
+  const jump = (target: number) => { if (index === target) return; setDirection(target > index ? 1 : -1); setIndex(target); };
 
   function handleKeys(event: KeyboardEvent, imageOnly = false) {
     if (count <= 1 || (imageOnly && imageCount <= 1)) return;
@@ -38,6 +42,7 @@ export default function ShopMediaCarousel({ title, images, reelId }: Props) {
   const arrowClass = "absolute z-10 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-2xl text-white transition hover:bg-black focus-visible:outline-2 focus-visible:outline-white md:h-12 md:w-12";
   return <section aria-label={`${title} 상품 이미지 및 영상`} aria-roledescription="carousel" className="min-w-0" onKeyDown={e=>handleKeys(e)}>
     <div className="relative overflow-hidden rounded-md bg-[#20201f]">
+      <motion.div key={index} initial={reducedMotion ? false : { x: direction * 32, opacity: direction === 0 ? 1 : 0.72 }} animate={{ x:0, opacity:1 }} transition={{ duration:0.22, ease:"easeOut" }}>
       {video && reelId ? (
         <div className="flex min-h-[560px] flex-col items-center justify-center px-3 py-5 md:px-10">
           <iframe title={`${title} Collection video`} src={`https://www.instagram.com/reel/${reelId}/embed`} loading="lazy" allow="encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" className="h-[570px] w-full max-w-[430px] rounded border-0 bg-white md:h-[710px]"/>
@@ -49,15 +54,16 @@ export default function ShopMediaCarousel({ title, images, reelId }: Props) {
           <span aria-hidden="true" className="absolute bottom-3 right-3 rounded-full bg-black/65 px-3 py-1.5 text-xs text-white">＋ 확대</span>
         </button>
       )}
+      </motion.div>
       {count > 1 && <>
         <button type="button" aria-label="이전 미디어" className={`${arrowClass} left-2 md:left-4`} onClick={()=>move(-1)}>‹</button>
         <button type="button" aria-label="다음 미디어" className={`${arrowClass} right-2 md:right-4`} onClick={()=>move(1)}>›</button>
       </>}
       <div aria-live="polite" className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1.5 text-xs tabular-nums text-white">{video ? "VIDEO" : "PHOTO"} {index+1} / {count}</div>
     </div>
-    {count > 1 && <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="미디어 썸네일">
-      {images.map((src,i)=><button type="button" key={src} aria-label={`사진 ${i+1} 보기`} aria-current={index===i} onClick={()=>setIndex(i)} className={`relative h-16 w-16 overflow-hidden rounded-md border-2 bg-[#20201f] md:h-20 md:w-20 ${index===i?"border-[#18bf45]":"border-transparent opacity-70 hover:opacity-100"}`}><Image src={src} alt="" fill sizes="80px" className="object-contain"/></button>)}
-      {reelId && <button type="button" aria-label="상품 영상 보기" aria-current={video} onClick={()=>setIndex(imageCount)} className={`flex h-16 w-16 flex-col items-center justify-center rounded-md border-2 bg-[#20201f] text-white md:h-20 md:w-20 ${video?"border-[#18bf45]":"border-neutral-700 hover:border-neutral-500"}`}><span className="text-xl" aria-hidden="true">▶</span><span className="mt-1 text-[10px] tracking-widest">VIDEO</span></button>}
+    {count > 1 && <div className="mt-3 flex items-center justify-center gap-2" aria-label="미디어 페이지 표시">
+      {images.map((src,i)=><button type="button" key={src} aria-label={`사진 ${i+1} 보기`} aria-current={index===i} onClick={()=>jump(i)} className="flex h-8 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#18bf45]"><span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full transition-colors ${index===i ? "bg-[#18bf45]" : "bg-neutral-600 hover:bg-neutral-400"}`}/></button>)}
+      {reelId && <button type="button" aria-label="상품 영상 보기" aria-current={video} onClick={()=>jump(imageCount)} className={`flex h-8 w-8 items-center justify-center rounded-full text-xs focus-visible:outline-2 focus-visible:outline-[#18bf45] ${video?"text-[#18bf45]":"text-neutral-500 hover:text-neutral-300"}`}><span aria-hidden="true">▶</span></button>}
     </div>}
     <dialog ref={dialogRef} aria-label="확대 이미지" onClick={e=>{if(e.target===e.currentTarget)dialogRef.current?.close();}} onKeyDown={e=>{e.stopPropagation();handleKeys(e,true);}} className="fixed inset-0 m-auto max-h-[100dvh] max-w-[100vw] overflow-hidden bg-transparent p-0 text-white backdrop:bg-black/90">
       <div className="relative flex h-[92dvh] w-[94vw] items-center justify-center">
