@@ -1,18 +1,42 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
+import type { PaymentRequest } from "@portone/browser-sdk/v2";
 import { useCartLines, EmptyCart, OrderTotals } from "./CartContents";
 import { formatWon, type ShopProduct } from "@/lib/shop-catalog";
 
 const inputClass = "mt-2 w-full rounded-md border border-neutral-600 bg-[#222221] px-3 py-3 text-base text-white outline-none focus:border-[#18bf45]";
-export default function CheckoutForm({ products, preview }: { products: ShopProduct[]; preview: boolean }) {
+export default function CheckoutForm({ products, preview, testEnabled }: { products: ShopProduct[]; preview: boolean; testEnabled: boolean }) {
   const lines = useCartLines(products);
   const [reviewed, setReviewed] = useState(false);
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const subtotal = lines.reduce((sum, item) => sum + item.total, 0);
   if (!lines.length) return <EmptyCart />;
-  // This is UI-only. No customer info is stored or transmitted, and payment is never called.
-  function review(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (preview) setReviewed(true); }
+  // Preview only: send product identifiers and quantities, never the form's customer data.
+  async function review(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!preview || inFlight.current) return;
+    if (!testEnabled) { setReviewed(true); return; }
+    inFlight.current = true;
+    setBusy(true);
+    setStatus("");
+    try {
+      const response = await fetch("/api/shop/test-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: lines.map(({ product, quantity }) => ({ slug: product.slug, quantity })) }) });
+      if (!response.ok) throw new Error("테스트 결제 정보를 불러오지 못했습니다.");
+      const request = await response.json() as PaymentRequest;
+      if (request.totalAmount !== subtotal || request.payMethod !== "CARD") throw new Error("결제금액이 일치하지 않습니다.");
+      const PortOne = await import("@portone/browser-sdk/v2");
+      const result = await PortOne.requestPayment({ ...request, redirectUrl: `${window.location.origin}/checkout/result`, customer: { fullName: "UNCY TEST", email: "test@example.com", phoneNumber: "01000000000" } });
+      if (!result) return; // Mobile redirect is handled by /checkout/result.
+      if (result.code) { setStatus("테스트 결제가 취소되었거나 완료되지 않았습니다. 결제창을 다시 열 수 있습니다."); return; }
+      setStatus("테스트 결제창 응답을 받았습니다. 서버 확인 전으로, 실제 주문이나 결제 완료로 처리하지 않습니다.");
+    } catch {
+      setStatus("테스트 결제창을 열지 못했습니다. 포트원 테스트 채널 설정을 확인해 주세요.");
+    } finally { inFlight.current = false; setBusy(false); }
+  }
   return <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
     <form onSubmit={review} onChange={() => setReviewed(false)} className="space-y-8" lang="ko" autoComplete="off">
       <div className="flex justify-between border-b border-neutral-700 pb-4"><h2 className="text-2xl font-black tracking-tight">Guest Checkout</h2><Link href="/cart" className="text-sm underline">Edit cart</Link></div>
@@ -28,10 +52,11 @@ export default function CheckoutForm({ products, preview }: { products: ShopProd
         <label className="text-sm">배송 메모 (선택) <textarea className={inputClass} rows={3} placeholder="배송 시 요청사항" maxLength={200} /></label>
       </fieldset>
       <fieldset className="space-y-3"><legend className="mb-5 font-bold text-lg">03 / 결제 수단</legend>
-        {[['card','신용·체크카드'], ['naver','네이버페이'], ['kakao','카카오페이'], ['toss','토스페이'], ['transfer','계좌이체']].map(([id,label]) => <label key={id} className="flex cursor-pointer items-center gap-3 rounded-md border border-neutral-600 p-4 text-sm has-[:checked]:border-[#18bf45]"><input type="radio" name="paymentMethod" value={id} defaultChecked={id === 'card'} className="accent-[#18bf45]" />{label}</label>)}
-        <p className="text-xs leading-relaxed text-neutral-400">PortOne / KICC 연동 준비 중입니다. 가맹점 계약 및 상품 정보 확정 이후 실제 결제를 연결합니다.</p>
+        {[['card','신용·체크카드'], ['naver','네이버페이'], ['kakao','카카오페이'], ['toss','토스페이'], ['transfer','계좌이체']].map(([id,label]) => <label key={id} className="flex cursor-pointer items-center gap-3 rounded-md border border-neutral-600 p-4 text-sm has-[:checked]:border-[#18bf45]"><input type="radio" name="paymentMethod" value={id} defaultChecked={id === 'card'} disabled={testEnabled && id !== "card"} className="accent-[#18bf45]" />{label}</label>)}
+        <p className="text-xs leading-relaxed text-neutral-400">{testEnabled ? "PortOne / KICC 카드 테스트 연동입니다. 실제 상품 주문·정산은 연결하지 않았으며, 나머지 결제수단은 승인 후 활성화합니다." : "PortOne / KICC 연동 준비 중입니다. 가맹점 계약 및 상품 정보 확정 이후 실제 결제를 연결합니다."}</p>
       </fieldset>
-      <button type="submit" disabled={!preview} className="w-full rounded-md bg-[#18bf45] py-4 font-black text-black hover:bg-[#35d95d] disabled:opacity-40">{preview ? '테스트 주문서 확인' : '결제 준비 중'}</button>
+      <button type="submit" disabled={!preview || busy} className="w-full rounded-md bg-[#18bf45] py-4 font-black text-black hover:bg-[#35d95d] disabled:opacity-40">{busy ? '결제창 연결 중...' : testEnabled ? '테스트 카드 결제창 열기' : preview ? '테스트 주문서 확인' : '결제 준비 중'}</button>
+      {status && <div role="status" className="rounded-md border border-neutral-500 p-4 text-sm leading-relaxed text-neutral-200">{status}</div>}
       {reviewed && <div role="status" className="rounded-md border border-[#18bf45] p-4 text-sm leading-relaxed text-[#8de3a3]">테스트 주문서가 확인되었습니다. 실제 주문 생성, 개인정보 전송 및 결제는 이루어지지 않았습니다.</div>}
       <p className="text-xs text-neutral-400">실제 개인정보가 아닌 테스트 정보를 입력해 주세요.</p>
     </form>

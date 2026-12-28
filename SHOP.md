@@ -12,3 +12,7 @@ Local production-quality preview:
 SHOP_DEMO=1 npm run build
 SHOP_DEMO=1 npm start
 ```
+
+## PortOne KICC test mode
+
+Set `PORTONE_TEST_MODE=1`, `PORTONE_TEST_STORE_ID` (PortOne `store-...`), and `PORTONE_TEST_CHANNEL_KEY` (the KICC **test** channel, `channel-key-...`) for Preview environment only. Rebuild Preview after editing these settings. The test checkout calculates the sample order amount in a route handler, requests the KICC card test window and displays an explicitly unverified return state. No customer form data is sent; only dummy contact data are supplied to the test PG. No real orders are stored, payment status is not trusted, and production explicitly rejects this route. Never use live channel credentials here. Real checkout requires an order DB, server API secret, server-side payment verification and webhook reconciliation, approved catalog and PG registration. API secrets belong in server environment variables, not in the public repo.
