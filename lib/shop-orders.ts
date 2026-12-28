@@ -5,6 +5,7 @@ import { isShopPreview } from "./shop-config";
 import { previewProducts } from "./shop-catalog";
 import { MAX_QUANTITY } from "./cart-model";
 import { parseTestContact, type TestContact } from "./shop-test-contact";
+import type { Shipment } from "./shop-shipping";
 
 export type OrderLine = { slug: string; title: string; quantity: number; unitPrice: number; total: number };
 export type TestOrder = {
@@ -12,7 +13,7 @@ export type TestOrder = {
   payment_status: string; fulfillment_status: string;
 };
 
-export type TestOrderDetail = TestOrder & { buyer_info: TestContact | null };
+export type TestOrderDetail = TestOrder & { buyer_info: TestContact | null; carrier_code: string | null; tracking_number: string | null; shipped_at: string | null; delivered_at: string | null };
 
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 export function ordersEnabled() {
@@ -41,7 +42,12 @@ async function db() {
     fulfillment_status text NOT NULL DEFAULT 'not_started' CHECK (fulfillment_status IN ('not_started','preparing','shipped','delivered'))
   )`);
     // Additive migration preserves orders created before contact snapshots were introduced.
-    await sql.query(`ALTER TABLE shop_test_orders ADD COLUMN IF NOT EXISTS buyer_info jsonb`);
+    await sql.query(`ALTER TABLE shop_test_orders
+      ADD COLUMN IF NOT EXISTS buyer_info jsonb,
+      ADD COLUMN IF NOT EXISTS carrier_code text,
+      ADD COLUMN IF NOT EXISTS tracking_number text,
+      ADD COLUMN IF NOT EXISTS shipped_at timestamptz,
+      ADD COLUMN IF NOT EXISTS delivered_at timestamptz`);
   })().catch((error: unknown) => { schemaReady = undefined; throw error; });
   await schemaReady;
   return sql;
@@ -89,7 +95,18 @@ export async function listTestOrders(): Promise<TestOrder[]> {
 export async function getTestOrder(id: string): Promise<TestOrderDetail | null> {
   if (!id.startsWith("t-") || !UUID.test(id.slice(2))) return null;
   const sql = await db();
-  const rows = await sql.query(`SELECT payment_id, created_at::text, items, total_amount, payment_status, fulfillment_status, buyer_info
+  const rows = await sql.query(`SELECT payment_id, created_at::text, items, total_amount, payment_status, fulfillment_status, buyer_info, carrier_code, tracking_number, shipped_at::text, delivered_at::text
     FROM shop_test_orders WHERE payment_id = $1`, [id]) as TestOrderDetail[];
   return rows[0] ?? null;
+}
+
+// Preview simulation only; the production fulfillment workflow must enforce verified payment.
+export async function saveTestShipment(id: string, shipment: Shipment): Promise<boolean> {
+  if (!id.startsWith("t-") || !UUID.test(id.slice(2))) return false;
+  const sql = await db();
+  const rows = await sql.query(`UPDATE shop_test_orders SET carrier_code=$2, tracking_number=$3, fulfillment_status=$4,
+    shipped_at=CASE WHEN $4 IN ('shipped','delivered') THEN coalesce(shipped_at,now()) ELSE NULL END,
+    delivered_at=CASE WHEN $4='delivered' THEN coalesce(delivered_at,now()) ELSE NULL END
+    WHERE payment_id=$1 RETURNING payment_id`, [id, shipment.carrier, shipment.tracking, shipment.state]);
+  return rows.length === 1;
 }

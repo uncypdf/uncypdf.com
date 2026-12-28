@@ -7,6 +7,7 @@ export type ShopProduct = {
   description: string;
   material: string;
   price: number;
+  size?: string;
 };
 
 // Owner-approved product selection and sale prices (KRW); orders remain disabled.
@@ -17,6 +18,14 @@ export const liveProducts: ShopProduct[] = [
     images: ["/collection/cupholder/01.png", "/collection/cupholder/02.png", "/collection/cupholder/03.png", "/collection/cupholder/04.png"],
     description: "원목과 금속의 대비를 담은 일상의 오브제. 컵, 보틀 등을 올려두는 작은 컵홀더입니다.",
     material: "Hardwood / metal", price: 280000,
+  },
+  {
+    slug: "cupartment", title: "cupartment", category: "Furniture",
+    image: "/collection/cupartment/01.webp", images: ["/collection/cupartment/01.webp"],
+    description: "열여섯 개의 공간으로 컵과 작은 오브제를 정리하는 수납 가구. 목재 프레임과 검정 삼각 칸막이가 만드는 리듬이 특징입니다.",
+    material: "20T 목재 프레임 / 9T 오쿠메 합판 뒷판 / 9T 검정 칸막이",
+    size: "W 600 × H 660 × D 130 mm",
+    price: 290000,
   },
   {
     slug: "bookstand", title: "bookstand", category: "Object",
