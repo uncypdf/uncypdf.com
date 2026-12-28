@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getShopProducts, isShopPreview } from "@/lib/shop-config";
 import ShopShell from "../../components/shop/ShopShell";
-import ProductGallery from "../../components/ProductGallery";
+import ShopMediaCarousel from "../../components/shop/ShopMediaCarousel";
+import { getCollectionImages, getCollectionReel } from "@/lib/collection-media";
 import BuyPanel from "../../components/shop/BuyPanel";
 
 export function generateStaticParams() { return getShopProducts().map(({ slug }) => ({ slug })); }
@@ -19,7 +20,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   return <ShopShell title={product.title}>
     <Link href="/shop" className="mb-5 inline-block text-sm text-neutral-300 underline underline-offset-4">← Back to Shop</Link>
     <div className="grid items-start gap-8 md:grid-cols-[1.25fr_0.75fr] md:gap-14">
-      <ProductGallery title={product.title} images={product.images} />
+      <ShopMediaCarousel title={product.title} images={[...new Set([...product.images, ...getCollectionImages(slug)])]} reelId={getCollectionReel(slug)} />
       <aside className="md:sticky md:top-8">
         <p className="text-xs uppercase tracking-[0.2em] text-neutral-400">{product.category}</p>
         <h2 className="my-3 text-4xl font-black tracking-tight">{product.title}</h2>

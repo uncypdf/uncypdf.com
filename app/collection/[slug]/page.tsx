@@ -5,6 +5,7 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { getProjectBySlug, getProjectSlugs } from "@/lib/projects";
 import ProductGallery from "../../components/ProductGallery";
+import { getCollectionImages, getCollectionReel } from "@/lib/collection-media";
 
 export function generateStaticParams() {
   return getProjectSlugs().map((slug) => ({ slug }));
@@ -27,15 +28,8 @@ export default async function ProjectPage({
 
   const details = productDetails[slug];
   const availability = "Made to Order";
-  const reelId = slug === "cupholder" ? "DZxULMwh8N4"
-    : slug === "flower-vase" ? "DRt9uyBEmk3"
-    : slug === "pyramid" ? "DH0eb4mP1fq" : null;
-  const galleryImages = details?.images ?? [
-    "/collection/cupholder/01.png",
-    "/collection/cupholder/02.png",
-    "/collection/cupholder/03.png",
-    "/collection/cupholder/04.png",
-  ];
+  const reelId = getCollectionReel(slug);
+  const galleryImages = getCollectionImages(slug);
 
   return (
     <main className="min-h-screen bg-[#171716] px-[10px] py-[10px] text-neutral-100 md:px-3 md:py-3">
