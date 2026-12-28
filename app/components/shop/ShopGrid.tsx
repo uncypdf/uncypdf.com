@@ -19,8 +19,11 @@ export default function ShopGrid({ products, preview }: { products: ShopProduct[
       {visible.length === 0 ? <div className="rounded-md border border-neutral-800 py-20 text-center"><p className="text-2xl font-bold">Coming soon.</p><p className="mt-3 text-neutral-400" lang="ko">판매를 준비 중입니다.</p><Link className="mt-5 inline-block underline" href="/collection">Explore Collection</Link></div> : (
         <div className="grid grid-cols-1 gap-x-4 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((product) => <Link key={product.slug} href={`/shop/${product.slug}`} className="group block">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-neutral-800">
-              <Image src={product.image} alt={product.title} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
+            <div className="group/image relative aspect-[4/5] overflow-hidden rounded-md bg-neutral-800">
+              <Image src={product.image} alt={product.title} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover/image:scale-[1.035] motion-reduce:transition-none" />
+              {product.images[1] && product.images[1] !== product.image && (
+                <Image src={product.images[1]} alt="" aria-hidden="true" fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" className="pointer-events-none object-cover opacity-0 transition-opacity duration-300 group-hover/image:opacity-100 motion-reduce:transition-none" />
+              )}
             </div>
             <div className="mt-3 flex items-start justify-between gap-2">
               <div><h2 className="text-[26px] font-black leading-tight tracking-[-0.04em]">{product.title}</h2><p className="mt-1 text-xs uppercase tracking-wider text-neutral-400">{product.category}</p></div>
