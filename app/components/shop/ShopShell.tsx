@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Header from "../Header";
 import Footer from "../Footer";
 import CartLink from "./CartLink";
@@ -10,8 +9,7 @@ export default function ShopShell({ title, children, subtitle }: { title: string
       <section className="rounded-md bg-[#009B46] px-4 py-4 text-black md:px-6 md:py-6">
         <Header />
         <div className="mx-auto max-w-6xl">
-          <div className="mb-6 flex items-center justify-between gap-3 text-[12px] font-bold uppercase tracking-[0.12em]">
-            <Link href="/shop" className="underline underline-offset-4">UNCY.PDF / Shop</Link>
+          <div className="mb-6 flex items-center justify-end gap-3 text-[12px] font-bold uppercase tracking-[0.12em]">
             <CartLink />
           </div>
           <h1 className="break-words text-[64px] font-black leading-[0.9] tracking-[-0.075em] sm:text-[94px] md:text-[140px]">{title}</h1>
