@@ -18,8 +18,8 @@ export function EmptyCart() {
 export function OrderTotals({ subtotal, preview }: { subtotal: number; preview: boolean }) {
   return <dl className="space-y-4 text-sm">
     <div className="flex justify-between gap-2"><dt className="text-neutral-400">Subtotal / 상품금액</dt><dd>{formatWon(subtotal)}</dd></div>
-    <div className="flex justify-between gap-2"><dt className="text-neutral-400">Shipping / 배송비</dt><dd>{preview ? "미정 (예시 제외)" : "확정 예정"}</dd></div>
-    <div className="flex items-baseline justify-between gap-2 border-t border-neutral-700 pt-4"><dt className="font-bold">{preview ? "Example total / 예시 합계" : "상품 합계"}</dt><dd className="text-xl font-bold tabular-nums">{formatWon(subtotal)}</dd></div>
+    <div className="flex justify-between gap-2"><dt className="text-neutral-400">Shipping / 배송비</dt><dd>{preview ? "확정 전 (합계 제외)" : "확정 예정"}</dd></div>
+    <div className="flex items-baseline justify-between gap-2 border-t border-neutral-700 pt-4"><dt className="font-bold">{preview ? "Product total / 상품 합계" : "상품 합계"}</dt><dd className="text-xl font-bold tabular-nums">{formatWon(subtotal)}</dd></div>
   </dl>;
 }
 export default function CartContents({ products, preview }: { products: ShopProduct[]; preview: boolean }) {

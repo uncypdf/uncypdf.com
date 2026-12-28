@@ -16,7 +16,7 @@ export default function ShopShell({ title, children, subtitle }: { title: string
           {subtitle && <p className="mt-5 max-w-xl text-[17px] font-medium leading-snug md:text-[24px]">{subtitle}</p>}
         </div>
       </section>
-      {isShopPreview() && <div className="mx-auto mt-4 max-w-6xl rounded-md border border-[#ffdd57]/40 px-4 py-3 text-xs leading-relaxed text-[#ffdd57]" role="status">SHOP PREVIEW / 샘플 상품·가격으로 구성한 미리보기입니다. 실제 구매 및 결제는 진행되지 않습니다.</div>}
+      {isShopPreview() && <div className="mx-auto mt-4 max-w-6xl rounded-md border border-[#ffdd57]/40 px-4 py-3 text-xs leading-relaxed text-[#ffdd57]" role="status">SHOP PREVIEW / 판매 예정 상품의 미리보기입니다. 실제 주문 및 결제는 진행되지 않습니다.</div>}
       <div className="mx-auto max-w-6xl py-8 md:py-14">{children}</div>
       <Footer />
     </main>

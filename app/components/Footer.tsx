@@ -1,8 +1,10 @@
 import Link from "next/link";
+import BusinessFooter from "./BusinessFooter";
 
 export default function Footer() {
   return (
-    <footer className="relative h-[360px] bg-[#171716] md:h-[420px]">
+    <footer className="bg-[#171716] text-neutral-100">
+      <div className="relative h-[360px] md:h-[420px]">
       <h1 className="absolute left-2 top-5 text-[70px] font-black leading-[0.78] tracking-[-0.08em] text-neutral-100 md:left-3 md:top-20 md:text-[148px]">
         uncy.pdf
       </h1>
@@ -47,6 +49,8 @@ export default function Footer() {
         <br />
         unnecessary product design format
       </div>
+      </div>
+      <BusinessFooter />
     </footer>
   );
 }

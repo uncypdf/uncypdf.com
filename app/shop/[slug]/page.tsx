@@ -28,7 +28,8 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
         <dl className="divide-y divide-neutral-800 text-sm">
           <div className="grid grid-cols-[90px_1fr] gap-4 py-4"><dt className="text-neutral-400">Material</dt><dd>{product.material}</dd></div>
           <div className="grid grid-cols-[90px_1fr] gap-4 py-4"><dt className="text-neutral-400">Size</dt><dd lang="ko">규격 확정 예정</dd></div>
-          <div className="grid grid-cols-[90px_1fr] gap-4 py-4"><dt className="text-neutral-400">Shipping</dt><dd lang="ko">배송 일정 및 요금 확정 예정</dd></div>
+          <div className="grid grid-cols-[90px_1fr] gap-4 py-4"><dt className="text-neutral-400">Shipping</dt><dd lang="ko"><Link href="/shipping-returns" className="underline">배송 일정 및 요금 확정 예정</Link></dd></div>
+          <div className="grid grid-cols-[90px_1fr] gap-4 py-4"><dt className="text-neutral-400">Returns</dt><dd><Link href="/shipping-returns" className="underline">배송·교환·환불 정책</Link></dd></div>
         </dl>
       </aside>
     </div>

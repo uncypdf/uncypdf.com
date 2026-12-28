@@ -24,7 +24,7 @@ export default function ShopGrid({ products, preview }: { products: ShopProduct[
             </div>
             <div className="mt-3 flex items-start justify-between gap-2">
               <div><h2 className="text-[26px] font-black leading-tight tracking-[-0.04em]">{product.title}</h2><p className="mt-1 text-xs uppercase tracking-wider text-neutral-400">{product.category}</p></div>
-              <div className="text-right text-sm font-medium"><p>{formatWon(product.price)}</p>{preview && <p className="mt-1 text-[11px] text-neutral-400">예시 가격</p>}</div>
+              <div className="text-right text-sm font-medium"><p>{formatWon(product.price)}</p>{preview && <p className="mt-1 text-[11px] text-neutral-400">판매 예정</p>}</div>
             </div>
           </Link>)}
         </div>

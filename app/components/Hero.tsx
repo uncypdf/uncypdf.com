@@ -6,7 +6,7 @@ import ShopNavLink from "./ShopNavLink";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useEffect, useState } from "react";
 
-export default function Hero() {
+export default function Hero({ businessFooter }: { businessFooter: React.ReactNode }) {
   const [isPointerActive, setIsPointerActive] = useState(false);
   const studioImages: string[] = [];
 
@@ -159,7 +159,8 @@ export default function Hero() {
         </section>
       )}
 
-      <footer className="relative h-[420px] bg-[#171716] md:h-[420px]">
+      <footer className="bg-[#171716]">
+        <div className="relative h-[420px] md:h-[420px]">
         <h1 className="absolute left-2 top-5 text-[70px] font-black leading-[0.78] tracking-[-0.08em] text-neutral-100 md:left-3 md:top-20 md:text-[148px]">
           uncy.pdf
         </h1>
@@ -196,6 +197,8 @@ export default function Hero() {
           <br />
           unnecessary product design format
         </div>
+        </div>
+        {businessFooter}
       </footer>
     </main>
   );
