@@ -34,6 +34,6 @@ export default function CartContents({ products, preview }: { products: ShopProd
       </div>)}
       <Link href="/shop" className="mt-6 inline-block text-sm underline underline-offset-4">← Continue Shopping</Link>
     </div>
-    <aside className="rounded-md border border-neutral-700 p-5 md:p-7"><h2 className="mb-6 text-2xl font-black tracking-tight">Order Summary</h2><OrderTotals subtotal={subtotal} preview={preview} /><Link href="/checkout" className="mt-6 block rounded-md bg-[#18bf45] py-4 text-center font-black text-black hover:bg-[#35d95d]">Checkout / 주문하기</Link></aside>
+    <aside className="rounded-md border border-neutral-700 p-5 md:p-7"><h2 className="mb-6 text-2xl font-black tracking-tight">Order Summary</h2><OrderTotals subtotal={subtotal} preview={preview} /><Link href="/checkout" className="mt-6 block rounded-md bg-[#18bf45] py-4 text-center font-black text-black hover:bg-[#35d95d]">{preview ? "Checkout / 주문하기" : "Checkout / 주문서 보기"}</Link></aside>
   </div>;
 }

@@ -2,7 +2,7 @@
 
 Routes: `/shop`, `/shop/[slug]`, `/cart`, `/checkout`. Existing Collection stays separate.
 
-- The owner approved cupholder (280,000), bookstand (150,000), and flower vase (450,000) as the first catalog. Preview uses the same product prices. Production pages may display the catalog but cannot create orders or initiate payment; do not deploy to production until seller information and shipping terms/policies are confirmed. Never set `SHOP_DEMO=1` in production.
+- The owner approved cupholder (280,000), bookstand (150,000), and flower vase (450,000) as the first catalog. Preview uses the same product prices. Production pages display the catalog and support a locally saved cart and read-only checkout layout. Personal information fields and checkout submission are disabled; no orders or payments can be initiated. Never set `SHOP_DEMO=1` in production.
 - The cart persists only product identifiers and quantities in browser storage. Checkout is a non-transmitting interface preview; it neither collects nor persists customer details, creates an order, nor charges a card.
 - Chosen gateway: PortOne V2 with KICC (EasyPay). No merchant credentials or payment SDK are provisioned yet. Before enabling sales: approve product prices, images, specifications, stock, fulfillment costs and policy; complete merchant onboarding and payment review; add the persistent order backend and payment verification; connect approved test channel; verify server-calculated order totals, signatures/status, webhook deduplication, failure and cancellation handling, and only then turn on the approved live channel. No secrets should be put in the client bundle.
 
