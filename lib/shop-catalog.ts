@@ -21,9 +21,9 @@ export const liveProducts: ShopProduct[] = [
   },
   {
     slug: "cupartment", title: "cupartment", category: "Furniture",
-    image: "/collection/cupartment/01.webp", images: ["/collection/cupartment/01.webp"],
-    description: "열여섯 개의 공간으로 컵과 작은 오브제를 정리하는 수납 가구. 목재 프레임과 검정 삼각 칸막이가 만드는 리듬이 특징입니다.",
-    material: "20T 목재 프레임 / 9T 오쿠메 합판 뒷판 / 9T 검정 칸막이",
+    image: "/collection/cupartment/01.webp", images: ["/collection/cupartment/01.webp", "/collection/cupartment/02.webp"],
+    description: "열여섯 개의 공간으로 컵과 작은 오브제를 정리하는 수납 가구. 체리 원목 프레임과 검정 삼각 칸막이가 만드는 리듬이 특징입니다. 사진 속 연출 소품은 판매 상품에 포함되지 않습니다.",
+    material: "20T 체리 원목 프레임 / 9T 오쿠메 합판 뒷판 및 검정 칸막이",
     size: "W 600 × H 660 × D 130 mm",
     price: 290000,
   },

@@ -2,10 +2,24 @@ export type ProductDetails = {
   overview: [string, string];
   details: [string, string];
   material: string;
+  dimensions?: string;
   images: string[];
 };
 
 export const productDetails: Record<string, ProductDetails> = {
+  cupartment: {
+    overview: [
+      "체리 원목 프레임과 검정 삼각 칸막이로 구성한 열여섯 칸의 수납 가구. 컵과 일상 속 작은 오브제들을 각자의 공간에 담습니다.",
+      "Sixteen compartments framed in solid cherry wood and divided by black triangular panels. A place for cups and the small objects of everyday life.",
+    ],
+    details: [
+      "검정 삼각 칸막이의 반복과 체리 원목의 나뭇결이 대비를 이룹니다. 깊이 130mm의 얕은 구조로 작은 오브제들을 정리하고 보여줄 수 있도록 구성했습니다.",
+      "Repeating black triangular dividers contrast with the natural grain of cherry wood. A shallow 130 mm profile allows small objects to be organized and displayed.",
+    ],
+    material: "20T cherry wood / 9T okoume plywood (back and black dividers)",
+    dimensions: "W 600 × H 660 × D 130 mm",
+    images: ["/collection/cupartment/01.webp", "/collection/cupartment/02.webp"],
+  },
   pyramid: {
     overview: [
       "체리 원목과 합판으로 만든 낮은 커피 테이블. 피라미드 형태의 실루엣과 소재의 대비를 담았습니다.",

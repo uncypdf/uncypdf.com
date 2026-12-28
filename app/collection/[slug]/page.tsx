@@ -108,7 +108,7 @@ export default async function ProjectPage({
 
                 <div className="grid grid-cols-[96px_1fr] gap-4">
                   <span className="text-neutral-500">Dimensions</span>
-                  {details ? <span>문의 / Please inquire</span> : <span>
+                  {details ? <span>{details.dimensions ?? "문의 / Please inquire"}</span> : <span>
                     top diameter — 80mm / 175mm
                     <br />
                     bottom diameter — 200mm / 260mm
@@ -137,6 +137,7 @@ export default async function ProjectPage({
               </p>
 
               <div className="flex flex-wrap gap-3">
+                {slug === "cupartment" && <Link href="/shop/cupartment" className="rounded-md border border-[#18bf45] px-4 py-2 text-[#18bf45] hover:bg-[#18bf45] hover:text-black">View in Shop</Link>}
                 <a
                   href="https://www.instagram.com/uncy.pdf/"
                   target="_blank"
