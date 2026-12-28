@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import ShopNavLink from "./ShopNavLink";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useEffect, useState } from "react";
 
@@ -111,12 +112,7 @@ export default function Hero() {
             Collection
           </Link>
 
-          <Link
-            className="rounded-md bg-[#ffdd57] px-3 py-2 transition-all duration-300 md:hover:-translate-y-[6px] md:hover:scale-110 md:hover:rotate-[-2deg] md:hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] active:scale-95 md:px-4 md:py-3"
-            href="/shop"
-          >
-            Shop
-          </Link>
+          <ShopNavLink />
 
           <Link
             className="rounded-md bg-[#9ec4f6] px-3 py-2 transition-all duration-300 md:translate-y-0 md:scale-100 md:rotate-0 md:shadow-none md:hover:-translate-y-[6px] md:hover:scale-110 md:hover:rotate-[-2deg] md:hover:shadow-[0_18px_40px_rgba(0,0,0,0.35)] active:scale-95 md:px-4 md:py-3"
