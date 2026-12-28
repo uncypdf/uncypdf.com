@@ -13,6 +13,7 @@ export default function CheckoutForm({ products, preview, testEnabled }: { produ
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  const requestKey = useRef<{ cart: string; id: string } | null>(null);
   const subtotal = lines.reduce((sum, item) => sum + item.total, 0);
   if (!lines.length) return <EmptyCart />;
   // Preview only: send product identifiers and quantities, never the form's customer data.
@@ -24,17 +25,25 @@ export default function CheckoutForm({ products, preview, testEnabled }: { produ
     setBusy(true);
     setStatus("");
     try {
-      const response = await fetch("/api/shop/test-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: lines.map(({ product, quantity }) => ({ slug: product.slug, quantity })) }) });
-      if (!response.ok) throw new Error("테스트 결제 정보를 불러오지 못했습니다.");
+      const items = lines.map(({ product, quantity }) => ({ slug: product.slug, quantity }));
+      const cart = JSON.stringify(items);
+      if (!requestKey.current || requestKey.current.cart !== cart) requestKey.current = { cart, id: crypto.randomUUID() };
+      const response = await fetch("/api/shop/test-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, requestId: requestKey.current.id }) });
+      if (!response.ok) {
+        setStatus("테스트 주문을 저장하지 못했습니다. 결제는 요청되지 않았습니다.");
+        return;
+      }
       const request = await response.json() as PaymentRequest;
       if (request.totalAmount !== subtotal || request.payMethod !== "CARD") throw new Error("결제금액이 일치하지 않습니다.");
       const PortOne = await import("@portone/browser-sdk/v2");
+      setStatus(`테스트 주문 저장 완료: ${request.paymentId}. 결제 승인 검증은 아직 연결되지 않았습니다.`);
+      requestKey.current = null; // An opened payment attempt has a unique order ID.
       const result = await PortOne.requestPayment({ ...request, redirectUrl: `${window.location.origin}/checkout/result`, customer: { fullName: "UNCY TEST", email: "test@example.com", phoneNumber: "01000000000" } });
       if (!result) return; // Mobile redirect is handled by /checkout/result.
-      if (result.code) { setStatus("테스트 결제가 취소되었거나 완료되지 않았습니다. 결제창을 다시 열 수 있습니다."); return; }
-      setStatus("테스트 결제창 응답을 받았습니다. 서버 확인 전으로, 실제 주문이나 결제 완료로 처리하지 않습니다.");
+      if (result.code) { setStatus("테스트 결제창이 닫혔거나 완료되지 않았습니다. 저장된 주문은 결제 미확인 상태입니다."); return; }
+      setStatus("테스트 결제창 응답을 받았습니다. 서버 확인 전으로, 테스트 주문만 저장되며 결제 완료로 처리하지 않습니다.");
     } catch {
-      setStatus("테스트 결제창을 열지 못했습니다. 포트원 테스트 채널 설정을 확인해 주세요.");
+      setStatus("테스트 결제창을 열지 못했습니다. 저장된 주문은 결제 미확인 상태입니다.");
     } finally { inFlight.current = false; setBusy(false); }
   }
   return <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">

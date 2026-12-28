@@ -1,30 +1,29 @@
-import { randomUUID } from "node:crypto";
 import { getPortOneTestConfig } from "@/lib/portone-test";
-import { previewProducts } from "@/lib/shop-catalog";
-import { MAX_QUANTITY } from "@/lib/cart-model";
+import { ordersEnabled, quoteTestOrder, saveTestOrder } from "@/lib/shop-orders";
 
 export async function POST(request: Request) {
   const config = getPortOneTestConfig();
   if (!config) return Response.json({ error: "테스트 결제 채널이 설정되지 않았습니다." }, { status: 403 });
+  if (!ordersEnabled()) return Response.json({ error: "테스트 주문 DB가 연결되지 않았습니다." }, { status: 503 });
   let body: unknown;
-  try { body = await request.json(); } catch { return Response.json({ error: "상품 요청이 올바르지 않습니다." }, { status: 400 }); }
-  const items = (body as { items?: unknown } | null)?.items;
-  if (!Array.isArray(items) || !items.length || items.length > previewProducts.length) return Response.json({ error: "장바구니를 확인해 주세요." }, { status: 400 });
-  const slugs = new Set<string>();
-  let totalAmount = 0;
-  for (const raw of items) {
-    if (!raw || typeof raw.slug !== "string" || !Number.isInteger(raw.quantity) || raw.quantity < 1 || raw.quantity > MAX_QUANTITY || slugs.has(raw.slug)) return Response.json({ error: "상품 또는 수량이 올바르지 않습니다." }, { status: 400 });
-    const product = previewProducts.find(p => p.slug === raw.slug);
-    if (!product) return Response.json({ error: "상품을 찾을 수 없습니다." }, { status: 400 });
-    slugs.add(raw.slug);
-    totalAmount += product.price * raw.quantity;
+  try {
+    // The client submits only product identifiers, quantities, and an idempotency key.
+    const raw = await request.text();
+    if (raw.length > 8192) return Response.json({ error: "요청이 너무 큽니다." }, { status: 413 });
+    body = JSON.parse(raw);
+  } catch { return Response.json({ error: "상품 요청이 올바르지 않습니다." }, { status: 400 }); }
+  const quoted = quoteTestOrder(body);
+  if (!quoted) return Response.json({ error: "상품 또는 수량이 올바르지 않습니다." }, { status: 400 });
+  try {
+    const order = await saveTestOrder(quoted);
+    if (!order) return Response.json({ error: "장바구니가 변경되었습니다. 결제를 다시 시도해 주세요." }, { status: 409 });
+    return Response.json({
+      ...config, paymentId: order.payment_id, orderName: "UNCY.PDF TEST ORDER",
+      totalAmount: order.total_amount, currency: "KRW", payMethod: "CARD",
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    // Never include connection strings or database errors in the client response.
+    console.error("shop_test_order_save_failed");
+    return Response.json({ error: "주문 저장에 실패했습니다. 결제는 요청되지 않았습니다." }, { status: 503 });
   }
-  return Response.json({
-    ...config,
-    paymentId: `t-${randomUUID()}`,
-    orderName: "UNCY.PDF TEST ORDER",
-    totalAmount,
-    currency: "KRW",
-    payMethod: "CARD",
-  }, { headers: { "Cache-Control": "no-store" } });
 }

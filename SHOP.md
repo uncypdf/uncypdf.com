@@ -20,3 +20,10 @@ Set `PORTONE_TEST_MODE=1`, `PORTONE_TEST_STORE_ID` (PortOne `store-...`), and `P
 Policy pages are drafts until the owner confirms contact, shipping, return terms and actual privacy handling (including provider contracts, retention, and international transfers). The registration certificate and private identifiers must never be uploaded to this repository.
 
 Public seller data is configured server-side via `SHOP_BUSINESS_NAME`, `SHOP_BUSINESS_REPRESENTATIVE`, `SHOP_BUSINESS_REGISTRATION`, `SHOP_BUSINESS_ADDRESS`, `SHOP_BUSINESS_EMAIL`, `SHOP_BUSINESS_TELEPHONE`, `SHOP_MAIL_ORDER_REGISTRATION`. Populate only owner-approved public data at the hosting provider, not in the public repository. Rebuild after configuration.
+
+## Preview order storage and admin
+- Link a dedicated Neon Postgres database through Vercel; `DATABASE_URL` is server-side only. The preview creates the isolated `shop_test_orders` table on first use. Production routes remain disabled.
+- Set `SHOP_ADMIN_PASSWORD` to an independently generated random value of at least 24 characters in **Preview** environment only. Never save or share the value in git or chat. Visit `/admin`; the preview admin uses a signed, HTTP-only eight-hour session and same-origin form POSTs, in addition to deployment protection.
+- Checkout saves server-priced item snapshots, order/payment ID, timestamp, amount, payment pending and fulfillment not started. Retry of an identical request is idempotent. No actual customer contact/address or card information is stored in test mode.
+- Admin shows the latest 100 test orders and detail. Payment and fulfillment are read only until trusted server payment verification and authenticated shipping operations are implemented. Browser callbacks are NOT payment approval.
+- Before launch: establish separate production database, mature administrator identity/MFA, rate limiting, privacy/retention and shipping policies, signed PortOne webhook, server amount/currency/order verification, transactional status updates.
