@@ -5,10 +5,12 @@ import { useState, useRef, type FormEvent } from "react";
 import type { PaymentRequest } from "@portone/browser-sdk/v2";
 import { useCartLines, EmptyCart, OrderTotals } from "./CartContents";
 import { formatWon, type ShopProduct } from "@/lib/shop-catalog";
+import { TEST_CONTACT, parseTestContact } from "@/lib/shop-test-contact";
 
 const inputClass = "mt-2 w-full rounded-md border border-neutral-600 bg-[#222221] px-3 py-3 text-base text-white outline-none focus:border-[#18bf45]";
 export default function CheckoutForm({ products, preview, testEnabled }: { products: ShopProduct[]; preview: boolean; testEnabled: boolean }) {
   const lines = useCartLines(products);
+  const formRef = useRef<HTMLFormElement>(null);
   const [reviewed, setReviewed] = useState(false);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -16,19 +18,22 @@ export default function CheckoutForm({ products, preview, testEnabled }: { produ
   const requestKey = useRef<{ cart: string; id: string } | null>(null);
   const subtotal = lines.reduce((sum, item) => sum + item.total, 0);
   if (!lines.length) return <EmptyCart />;
-  // Preview only: send product identifiers and quantities, never the form's customer data.
+  // Preview only: reject anything except explicit synthetic test contact values.
   async function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!preview || inFlight.current) return;
     if (!testEnabled) { setReviewed(true); return; }
+    const fields = new FormData(event.currentTarget);
+    const buyer = parseTestContact(Object.fromEntries(Object.keys(TEST_CONTACT).map(key => [key, fields.get(key)])));
+    if (!buyer) { setStatus("미리보기에서는 제공된 테스트 정보만 저장합니다. ‘테스트 정보 자동입력’을 눌러 다시 진행해 주세요."); return; }
     inFlight.current = true;
     setBusy(true);
     setStatus("");
     try {
       const items = lines.map(({ product, quantity }) => ({ slug: product.slug, quantity }));
-      const cart = JSON.stringify(items);
+      const cart = JSON.stringify([items, buyer]);
       if (!requestKey.current || requestKey.current.cart !== cart) requestKey.current = { cart, id: crypto.randomUUID() };
-      const response = await fetch("/api/shop/test-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, requestId: requestKey.current.id }) });
+      const response = await fetch("/api/shop/test-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, buyer, requestId: requestKey.current.id }) });
       if (!response.ok) {
         setStatus("테스트 주문을 저장하지 못했습니다. 결제는 요청되지 않았습니다.");
         return;
@@ -38,7 +43,7 @@ export default function CheckoutForm({ products, preview, testEnabled }: { produ
       const PortOne = await import("@portone/browser-sdk/v2");
       setStatus(`테스트 주문 저장 완료: ${request.paymentId}. 결제 승인 검증은 아직 연결되지 않았습니다.`);
       requestKey.current = null; // An opened payment attempt has a unique order ID.
-      const result = await PortOne.requestPayment({ ...request, redirectUrl: `${window.location.origin}/checkout/result`, customer: { fullName: "UNCY TEST", email: "test@example.com", phoneNumber: "01000000000" } });
+      const result = await PortOne.requestPayment({ ...request, redirectUrl: `${window.location.origin}/checkout/result`, customer: { fullName: buyer.name, email: buyer.email, phoneNumber: buyer.phone.replaceAll("-", "") } });
       if (!result) return; // Mobile redirect is handled by /checkout/result.
       if (result.code) { setStatus("테스트 결제창이 닫혔거나 완료되지 않았습니다. 저장된 주문은 결제 미확인 상태입니다."); return; }
       setStatus("테스트 결제창 응답을 받았습니다. 서버 확인 전으로, 테스트 주문만 저장되며 결제 완료로 처리하지 않습니다.");
@@ -47,18 +52,19 @@ export default function CheckoutForm({ products, preview, testEnabled }: { produ
     } finally { inFlight.current = false; setBusy(false); }
   }
   return <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
-    <form onSubmit={review} onChange={() => setReviewed(false)} className="space-y-8" lang="ko" autoComplete="off">
+    <form ref={formRef} onSubmit={review} onChange={() => setReviewed(false)} className="space-y-8" lang="ko" autoComplete="off">
       <div className="flex justify-between border-b border-neutral-700 pb-4"><h2 className="text-2xl font-black tracking-tight">Guest Checkout</h2><Link href="/cart" className="text-sm underline">Edit cart</Link></div>
+      {preview && <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-neutral-700 p-3 text-sm"><span className="text-neutral-300">테스트 연락처만 저장됩니다.</span><button type="button" className="rounded border border-[#18bf45] px-3 py-2 text-[#18bf45]" onClick={() => { const form = formRef.current; if (form) for (const [key,value] of Object.entries(TEST_CONTACT)) { const field = form.elements.namedItem(key); if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.value = value; } setStatus(""); }}>테스트 정보 자동입력</button></div>}
       <fieldset disabled={!preview} className="grid gap-4 sm:grid-cols-2 disabled:opacity-60"><legend className="mb-5 font-bold text-lg">01 / 주문자 정보</legend>
-        <label className="text-sm">이름 <input className={inputClass} required placeholder="테스트 구매자" maxLength={80} /></label>
-        <label className="text-sm">휴대폰 <input className={inputClass} required type="tel" placeholder="010-0000-0000" maxLength={20} /></label>
-        <label className="text-sm sm:col-span-2">이메일 <input className={inputClass} required type="email" placeholder="test@example.com" maxLength={160} /></label>
+        <label className="text-sm">이름 <input className={inputClass} name="name" required placeholder="테스트 구매자" defaultValue={preview ? TEST_CONTACT.name : ""} maxLength={80} /></label>
+        <label className="text-sm">휴대폰 <input className={inputClass} name="phone" required type="tel" placeholder="010-0000-0000" defaultValue={preview ? TEST_CONTACT.phone : ""} maxLength={20} /></label>
+        <label className="text-sm sm:col-span-2">이메일 <input className={inputClass} name="email" required type="email" placeholder="test@example.com" defaultValue={preview ? TEST_CONTACT.email : ""} maxLength={160} /></label>
       </fieldset>
       <fieldset disabled={!preview} className="grid gap-4 disabled:opacity-60"><legend className="mb-5 font-bold text-lg">02 / 배송지 정보</legend>
-        <label className="text-sm max-w-[200px]">우편번호 <input className={inputClass} required inputMode="numeric" pattern="[0-9]{5}" placeholder="00000" maxLength={5} /></label>
-        <label className="text-sm">기본 주소 <input className={inputClass} required placeholder="테스트 주소" maxLength={200} /></label>
-        <label className="text-sm">상세 주소 <input className={inputClass} placeholder="동·호수 등" maxLength={200} /></label>
-        <label className="text-sm">배송 메모 (선택) <textarea className={inputClass} rows={3} placeholder="배송 시 요청사항" maxLength={200} /></label>
+        <label className="text-sm max-w-[200px]">우편번호 <input className={inputClass} name="postalCode" required inputMode="numeric" pattern="[0-9]{5}" placeholder="00000" defaultValue={preview ? TEST_CONTACT.postalCode : ""} maxLength={5} /></label>
+        <label className="text-sm">기본 주소 <input className={inputClass} name="address" required placeholder="테스트 주소" defaultValue={preview ? TEST_CONTACT.address : ""} maxLength={200} /></label>
+        <label className="text-sm">상세 주소 <input className={inputClass} name="addressDetail" placeholder="동·호수 등" defaultValue={preview ? TEST_CONTACT.addressDetail : ""} maxLength={200} /></label>
+        <label className="text-sm">배송 메모 (선택) <textarea className={inputClass} name="memo" rows={3} placeholder="배송 시 요청사항" defaultValue={preview ? TEST_CONTACT.memo : ""} maxLength={200} /></label>
       </fieldset>
       <fieldset disabled={!preview} className="space-y-3 disabled:opacity-60"><legend className="mb-5 font-bold text-lg">03 / 결제 수단</legend>
         {[['card','신용·체크카드'], ['naver','네이버페이'], ['kakao','카카오페이'], ['toss','토스페이'], ['transfer','계좌이체']].map(([id,label]) => <label key={id} className="flex cursor-pointer items-center gap-3 rounded-md border border-neutral-600 p-4 text-sm has-[:checked]:border-[#18bf45]"><input type="radio" name="paymentMethod" value={id} defaultChecked={id === 'card'} disabled={testEnabled && id !== "card"} className="accent-[#18bf45]" />{label}</label>)}
