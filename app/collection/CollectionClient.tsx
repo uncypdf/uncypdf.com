@@ -7,6 +7,13 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 const works = [
   {
+    slug: "cupartment",
+    title: "cupartment",
+    year: "2026",
+    category: "furniture",
+    thumbnail: "/collection/cupartment/01.webp",
+  },
+  {
     slug: "cupholder",
     title: "cupholder",
     year: "2025",
@@ -92,13 +99,13 @@ function CollectionCard({
           mouseX.set(0);
           mouseY.set(0);
         }}
-        className="relative aspect-[3/4] overflow-hidden rounded-md bg-neutral-300 will-change-transform"
+        className={`relative aspect-[3/4] overflow-hidden rounded-md will-change-transform ${work.slug === "cupartment" ? "bg-[#009B47]" : "bg-neutral-300"}`}
       >
         <Image
           src={work.thumbnail}
           alt={work.title}
           fill
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          className={`${work.slug === "cupartment" ? "object-contain" : "object-cover"} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
         />
       </motion.div>
 
